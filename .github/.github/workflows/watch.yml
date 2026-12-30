@@ -1,0 +1,24 @@
+name: ticket-watch
+on:
+  schedule:
+    - cron: "3-59/5 * * * *"
+  workflow_dispatch:
+    inputs:
+      test:
+        description: "只測試手機通知"
+        type: boolean
+        default: false
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install playwright
+      - run: python -m playwright install --with-deps chromium
+      - run: python ticket_watch.py ${{ inputs.test && '--test-notify' || '--once' }}
+        env:
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
